@@ -1,0 +1,54 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// 示例模型：演示软删除、时间字段、金额字段等规范写法
+// 实际业务模型请在此处添加
+// ============================================================
+
+// model User {
+//   id        String    @id @default(cuid())
+//   createdAt DateTime  @default(now())
+//   updatedAt DateTime  @updatedAt
+//   deletedAt DateTime?              // 软删除：null = 正常，有值 = 已删除
+//
+//   email     String    @unique
+//   name      String    @db.VarChar(100)
+//   role      UserRole  @default(USER)
+//   status    String    @default("ACTIVE")
+//
+//   @@index([email])
+//   @@index([status, deletedAt])
+//   @@map("users")
+// }
+
+// enum UserRole {
+//   USER
+//   ADMIN
+// }
+
+// model Order {
+//   id        String    @id @default(cuid())
+//   createdAt DateTime  @default(now())
+//   updatedAt DateTime  @updatedAt
+//   deletedAt DateTime?
+//
+//   amount    Decimal   @db.Decimal(10, 2)  // 金额字段必须用 Decimal
+//   status    String    @default("PENDING")
+//   userId    String
+//
+//   @@index([userId, deletedAt])
+//   @@map("orders")
+// }

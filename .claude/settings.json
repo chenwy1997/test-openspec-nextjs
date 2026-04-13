@@ -1,0 +1,125 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm test)",
+      "Bash(npm run test:*)",
+      "Bash(npm run type-check)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run format)",
+      "Bash(npm install)",
+      "Bash(npm ci)",
+      "Bash(npx prisma generate)",
+      "Bash(npx prisma migrate dev)",
+      "Bash(npx prisma migrate status)",
+      "Bash(npx prisma db seed)",
+      "Bash(npx prisma studio)",
+      "Bash(npx prisma validate)",
+      "Bash(npx prisma format)",
+      "Bash(node --version)",
+      "Bash(node -v)",
+      "Bash(npm --version)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git show*)",
+      "Bash(git branch*)",
+      "Bash(git stash list)",
+      "Bash(git tag*)",
+      "Bash(docker ps*)",
+      "Bash(docker images*)",
+      "Bash(docker logs*)",
+      "Bash(docker inspect*)",
+      "Bash(docker-compose ps*)",
+      "Bash(docker-compose logs*)",
+      "Bash(docker compose ps*)",
+      "Bash(docker compose logs*)",
+      "Bash(curl -X GET*)",
+      "Bash(curl -s*)",
+      "Bash(cat*)",
+      "Bash(ls*)",
+      "Bash(find . -name*)",
+      "Bash(grep -r*)",
+      "Bash(wc -l*)",
+      "Bash(openspec list*)",
+      "Bash(openspec status*)",
+      "Bash(openspec show*)",
+      "Bash(openspec validate*)",
+      "Bash(openspec instructions*)",
+      "Bash(openspec new*)",
+      "Bash(openspec schema*)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean -f*)",
+      "Bash(git rebase*)",
+      "Bash(git cherry-pick*)",
+      "Bash(kubectl*)",
+      "Bash(helm*)",
+      "Bash(terraform*)",
+      "Bash(ansible*)",
+      "Bash(rm -rf*)",
+      "Bash(docker push*)",
+      "Bash(docker run --rm* --privileged*)",
+      "Bash(docker-compose up*)",
+      "Bash(docker compose up*)",
+      "Bash(docker exec* -it*)",
+      "Bash(npx prisma migrate reset*)",
+      "Bash(npx prisma migrate deploy*)",
+      "Bash(ssh*)",
+      "Bash(scp*)",
+      "Bash(rsync*)",
+      "Bash(curl -X POST*)",
+      "Bash(curl -X PUT*)",
+      "Bash(curl -X DELETE*)",
+      "Bash(curl -X PATCH*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/guard_write.py"
+          },
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/tiered_permission.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/ensure_change_context.py"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/run_checks.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/update_memory.py"
+          }
+        ]
+      }
+    ]
+  }
+}

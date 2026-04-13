@@ -1,0 +1,92 @@
+# OpenSpec 项目配置文件
+# 文档：https://github.com/Fission-AI/OpenSpec
+#
+# 本文件向 OpenSpec 注入项目级上下文，影响所有 AI 生成的工件质量。
+# context 字段会被注入到每个 Artifact 的生成指令中。
+# rules 字段约束各类 Artifact 的生成规则。
+#
+# 注意：context 大小限制为 50KB，保持简洁准确，不要堆砌无关信息。
+
+schema: spec-driven
+
+context: |
+  ## 项目背景
+
+  这是一个基于 Next.js 14 App Router 的全栈 Web 应用，使用 React Server Components 和 Server Actions 提供 SSR 渲染，同时通过 Route Handlers 支持 RESTful API。
+
+  ## 技术栈
+
+  - React 18 + Next.js 14（App Router）
+  - TypeScript 5.x（strict 模式，禁止 any）
+  - Prisma ORM + PostgreSQL 18（数据访问，类型安全）
+  - Zod（参数校验，替代 JSR-303）
+  - next-safe-action（Server Action 包装，替代 Spring @Valid）
+  - Vitest + Testing Library（单元/集成测试）
+  - Playwright（E2E 测试）
+  - Docker + Docker Compose（容器化）
+
+  ## 分层架构规范（严格执行）
+
+  UI Layer（Server/Client Components）
+  → Route Handler / Server Action（参数校验 Zod）
+  → Service Layer（业务逻辑）
+  → Repository Layer（Prisma 查询）
+  → PostgreSQL
+
+  - UI 层：只做渲染，禁止直接调用 Prisma 或 Repository
+  - Route Handler / Server Action：参数校验 + 调用 Service，禁止直接调用 Prisma
+  - Service 层：业务逻辑核心，通过 Repository 操作数据，管理事务
+  - Repository 层：只做 Prisma 数据操作，禁止业务判断逻辑
+
+  ## 重要约定
+
+  - 所有模型使用软删除：`deletedAt: null` 为正常，有值为已删除
+  - **Prisma 无全局软删除拦截器**，每条手写查询都必须手动加 `deletedAt: null`
+  - 金额字段使用 `Decimal @db.Decimal(10,2)`，TypeScript 层用 `Decimal`，禁止 Float/number
+  - 所有 Route Handler 响应统一使用 `{ data, error, message }` 格式
+  - `createdAt` / `updatedAt` 由 Prisma 自动维护（`@default(now())` / `@updatedAt`）
+  - 所有列表接口必须分页（默认 20，最大 100），禁止无 `take` 的 `findMany`
+  - 已上线接口响应字段只增不减（向后兼容）
+  - Server Component 优先，只在必要时加 "use client"
+
+  ## 文档位置
+
+  - 架构总览：docs/architecture/index.md
+  - 隐性约定与坑点：docs/architecture/implicit-contracts.md（生成工件前必读）
+  - 测试规范：docs/standards/testing.md
+  - 数据库规范：docs/standards/database.md
+
+  ## 输出语言
+
+  所有生成的工件（proposal.md、design.md、tasks.md、spec.md）均使用中文输出。
+
+rules:
+  proposal:
+    - 说明需求背景和业务价值（为什么要做）
+    - 明确功能边界（做什么，不做什么）
+    - 列出对现有功能的影响
+    - 标注是否涉及数据库变更（Prisma schema + migration）、接口变更、Server Action 变更
+    - 标注是否涉及 Server Component / Client Component 边界变化
+    - 第一版 proposal 往往只是草案，要提示用户人工审核后再继续
+
+  design:
+    - 必须包含：接口设计（Route Handler：HTTP 方法、路径、请求/响应结构；Server Action：函数签名和返回值）
+    - 必须包含：核心业务逻辑描述（伪代码或流程说明）
+    - 必须包含：Prisma schema 变更（新增/修改的模型、字段、索引）
+    - 必须检查：是否与 implicit-contracts.md 中的隐性约定有冲突
+    - 必须说明：事务边界在哪里（$transaction 的范围）
+    - 必须说明：Server Component vs Client Component 的边界在哪里
+    - 对于复杂逻辑，给出关键代码的 TypeScript 伪代码示例
+
+  tasks:
+    - 按 Next.js 分层顺序拆分：Prisma schema → Repository → Service → Route Handler/Server Action → UI 组件 → 测试
+    - 每个任务必须可独立执行（不依赖未完成的其他任务）
+    - 任务粒度适中：不要太粗（"实现业务逻辑"），也不要太细（"加一行注释"）
+    - 包含单元测试任务（Service 层必须，Repository 层按需）
+    - Prisma schema 变更任务单独列出，便于人工审查 migration SQL
+
+  spec:
+    - 描述"这个能力域是怎么工作的"（当前系统状态）
+    - 不描述"怎么实现的"（那是 design 的职责）
+    - 使用功能性语言，而不是技术实现语言
+    - 保持与实际代码一致，变更归档后及时更新
